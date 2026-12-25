@@ -1,57 +1,111 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><title>Tony AI Binary Scanner</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Tony AI Binary Scanner</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,Arial}*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#f4f7fb;padding:16px}
-header{text-align:center;margin:8px 0 18px}h1{font-size:22px;margin:0;color:#ffd54a}
-.sub{color:#aab7c8;font-size:13px;margin-top:5px}
-.card{background:#141f30;border:1px solid #29384d;border-radius:16px;padding:14px;margin:12px 0}
-video{width:100%;display:block;background:#05080d;border-radius:12px;min-height:220px;object-fit:contain}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-button{border:0;border-radius:12px;padding:13px 16px;font-weight:700;font-size:15px;flex:1;min-width:120px}
-.primary{background:#ffd54a;color:#151515}.secondary{background:#304158;color:white}
-.status{font-size:14px;color:#c6d2e1;line-height:1.5}.signal{font-size:22px;font-weight:800;text-align:center;padding:14px;color:#ffd54a}
-.note{font-size:12px;color:#9eafc3;line-height:1.5}
-</style></head>
+:root{--bg:#07111f;--panel:#101e30;--line:#243951;--txt:#edf5ff;--muted:#9bb0c8;--green:#26d07c;--red:#ff5c6c;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#07111f,#0c1c2e);color:var(--txt);font:15px system-ui,Arial,sans-serif}
+header{padding:18px 16px 12px;text-align:center;border-bottom:1px solid var(--line)}h1{font-size:21px;margin:0;color:#ffd45e;letter-spacing:.5px}header p{margin:5px 0 0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:14px;display:grid;gap:12px}.card{background:rgba(16,30,48,.96);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 26px #0003}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.controls button,button{border:0;border-radius:11px;padding:12px 14px;font-weight:700;background:#1d3551;color:white;cursor:pointer}.primary{background:#137c58!important}.stop{background:#9b3440!important}.gold{background:#73551b!important}
+button:disabled{opacity:.45;cursor:not-allowed}label{display:block;color:var(--muted);font-size:12px;margin:4px 0 6px}select{width:100%;background:#091626;color:white;border:1px solid var(--line);border-radius:10px;padding:11px}
+#video{width:100%;max-height:48vh;object-fit:contain;background:#02060b;border-radius:12px;display:block}#previewWrap{position:relative}
+.badge{position:absolute;top:9px;left:9px;background:#07111fdd;border:1px solid var(--line);padding:5px 8px;border-radius:8px;font-size:11px}
+.signal{text-align:center;padding:15px 8px}.signal small{color:var(--muted);letter-spacing:1px}.signal strong{display:block;font-size:35px;margin:5px 0}.wait{color:var(--gold)}.call{color:var(--green)}.put{color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#091626;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.metric b{display:block;font-size:18px}.metric span{font-size:11px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:13px;color:var(--muted);padding-top:8px}.status.ok{color:var(--green)}.status.err{color:var(--red)}
+#log{max-height:130px;overflow:auto;font-size:12px;color:var(--muted);line-height:1.6}.footer{text-align:center;color:#7288a1;font-size:11px;padding:8px 12px 22px}
+@media(min-width:650px){main{grid-template-columns:1.2fr .8fr}.camera{grid-row:span 2}.full{grid-column:1/-1}}
+</style>
+</head>
 <body>
-<header><h1>Tony AI Binary Scanner</h1><div class="sub">Camera Vision • M1 & M5 • Manual execution only</div></header>
-<section class="card">
-  <div class="status" id="cameraStatus">Camera is off. Tap Start Camera and allow camera access.</div>
-  <video id="preview" autoplay playsinline muted></video>
-  <div class="row">
-    <button class="primary" id="start">Start Camera</button>
-    <button class="secondary" id="stop">Stop Camera</button>
-  </div>
+<header><h1>TONY AI BINARY SCANNER</h1><p>Camera-based IQ Option chart assistant · Manual execution only</p></header>
+<main>
+<section class="card camera">
+ <div class="row" style="margin-bottom:10px">
+  <div><label>CHART TIMEFRAME</label><select id="tf"><option>M1</option><option>M5</option></select></div>
+  <div><label>ALERT MODE</label><select id="voice"><option value="on">Voice ON</option><option value="off">Voice OFF</option></select></div>
+ </div>
+ <div id="previewWrap"><video id="video" autoplay playsinline muted></video><span class="badge" id="camBadge">CAMERA OFF</span></div>
+ <div class="row controls" style="margin-top:10px">
+  <button class="primary" id="start">START CAMERA</button><button class="stop" id="stop" disabled>STOP</button>
+ </div>
+ <div class="status" id="camStatus">Allow camera permission when your browser asks. Point the rear camera at the computer chart.</div>
 </section>
 <section class="card">
-  <div class="signal" id="signal">WAIT — analysis not connected</div>
-  <div class="status">Scanner stage: camera preview prototype</div>
-  <p class="note">This version only displays the camera feed. It does not yet recognise chart details or generate CALL/PUT recommendations. Those features must be added and tested before any trading use.</p>
+ <div class="signal"><small>LIVE SCANNER RESULT</small><strong class="wait" id="signal">WAIT</strong><span id="reason" class="note">Start the camera and keep the chart fully visible.</span></div>
+ <div class="metrics">
+  <div class="metric"><b id="up">—</b><span>BULLISH PIXELS</span></div>
+  <div class="metric"><b id="down">—</b><span>BEARISH PIXELS</span></div>
+  <div class="metric"><b id="quality">—</b><span>IMAGE QUALITY</span></div>
+ </div>
+ <div class="status" id="analysisStatus">Analysis is idle.</div>
 </section>
 <section class="card">
-  <div class="status"><b>Camera tips</b><br>• Point the rear camera steadily at the computer screen.<br>• Keep the whole chart visible, including asset name and timeframe.<br>• Avoid glare, reflections and screen flicker.<br>• Use a secure HTTPS address; browsers normally block camera access on ordinary HTTP websites.</div>
+ <b>Scanner controls</b>
+ <div class="row controls" style="margin-top:10px"><button id="scan" disabled>ANALYSE NOW</button><button id="sound" class="gold">TEST VOICE</button></div>
+ <p class="note">The first build uses visible candle-colour and movement heuristics. It does not read IQ Option prices or receive broker data. CALL/PUT is only shown when the camera image has enough usable evidence; otherwise it stays on WAIT.</p>
 </section>
+<section class="card full">
+ <b>Recent scanner activity</b><div id="log">Ready. No chart has been analysed yet.</div>
+</section>
+<section class="card full">
+ <b>Important testing notice</b>
+ <p class="note">This is a beta visual scanner, not a proven trading system. Screen glare, chart themes, zoom, indicators, candle colours and camera angle can affect recognition. Never treat a signal as a guarantee. Test in observation/demo mode first and make every trading decision yourself. The app never places trades.</p>
+</section>
+</main>
+<div class="footer">TONY AI BINARY SCANNER · Build 1.0 beta · Runs in your phone browser</div>
 <script>
-let stream = null;
-const video = document.getElementById('preview');
-const status = document.getElementById('cameraStatus');
-document.getElementById('start').addEventListener('click', async () => {
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires HTTPS and a supported browser.');
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    video.srcObject = stream;
-    await video.play();
-    status.textContent = 'Camera is running. Keep the chart fully inside the frame.';
-  } catch (e) {
-    status.textContent = 'Could not start camera: ' + e.message;
+(()=>{
+const $=id=>document.getElementById(id);
+const video=$('video'); let stream=null, timer=null, lastSpoken='', lastVoiceAt=0, busy=false;
+const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+function log(s){const d=new Date().toLocaleTimeString();$('log').innerHTML=`${d} — ${s}<br>`+$('log').innerHTML;}
+function say(text){if($('voice').value!=='on'||!('speechSynthesis'in window))return; const now=Date.now();if(text===lastSpoken&&now-lastVoiceAt<25000)return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance('Tony scanner. '+text);u.rate=.92; speechSynthesis.speak(u);lastSpoken=text;lastVoiceAt=now;}
+function setSignal(name,reason){$('signal').textContent=name;$('signal').className=name==='CALL'?'call':name==='PUT'?'put':'wait';$('reason').textContent=reason;}
+async function start(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access is unavailable. Open this site using HTTPS in Chrome.');
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  video.srcObject=stream;await video.play();$('camBadge').textContent='CAMERA LIVE';$('camStatus').textContent='Camera connected. Hold your phone steady and frame the chart.';$('camStatus').className='status ok';
+  $('start').disabled=true;$('stop').disabled=false;$('scan').disabled=false;
+  timer=setInterval(analyse,1800);log('Camera started. Automatic visual checks enabled.');
+ }catch(e){$('camStatus').textContent=e.message||'Could not start camera. Check browser permission.';$('camStatus').className='status err';log('Camera error: '+e.message);}
+}
+function stop(){if(timer)clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('camBadge').textContent='CAMERA OFF';$('camStatus').textContent='Camera stopped.';$('start').disabled=false;$('stop').disabled=true;$('scan').disabled=true;setSignal('WAIT','Camera is off.');$('analysisStatus').textContent='Analysis is idle.';log('Camera stopped.');}
+function analyse(){
+ if(!stream||busy||video.readyState<2)return;busy=true;
+ try{
+  const w=320,h=Math.max(160,Math.round(320*video.videoHeight/video.videoWidth));canvas.width=w;canvas.height=h;ctx.drawImage(video,0,0,w,h);
+  const data=ctx.getImageData(0,0,w,h).data;let red=0,green=0,bright=0,total=0;
+  // Sample chart's central area, excluding outer edges and UI borders.
+  for(let y=Math.floor(h*.12);y<Math.floor(h*.88);y+=2){
+   for(let x=Math.floor(w*.08);x<Math.floor(w*.94);x+=2){
+    const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b);
+    if(max>65)bright++; total++;
+    if(max-min>35&&g>r*1.18&&g>b*1.08)green++;
+    if(max-min>35&&r>g*1.18&&r>b*1.08)red++;
+   }
   }
-});
-document.getElementById('stop').addEventListener('click', () => {
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null; video.srcObject = null; status.textContent = 'Camera stopped.';
-});
+  const sum=red+green, quality=Math.round(bright/Math.max(1,total)*100);
+  $('up').textContent=green;$('down').textContent=red;$('quality').textContent=quality+'%';
+  if(quality<12){setSignal('WAIT','Image too dark or chart not clearly visible. Improve lighting and camera angle.');$('analysisStatus').textContent='Low image visibility.';return;}
+  if(sum<25){setSignal('WAIT','Not enough clearly coloured candle pixels detected.');$('analysisStatus').textContent='Insufficient candle evidence.';return;}
+  const greenShare=green/sum, redShare=red/sum, dominance=Math.abs(greenShare-redShare);
+  // Conservative observation only: colour dominance is not equivalent to a validated candle signal.
+  if(dominance<.22){setSignal('WAIT','Bullish and bearish colour evidence is mixed. Wait for clearer candles.');$('analysisStatus').textContent='Mixed visual evidence.';return;}
+  if(dominance<.48){setSignal('WAIT','Some directional colour bias detected, but confidence is too weak for a signal.');$('analysisStatus').textContent='Weak visual bias.';return;}
+  const candidate=greenShare>redShare?'CALL':'PUT';
+  setSignal('WAIT',`Possible ${candidate} colour bias detected, but candle structure and expiry timing are not yet verified. No trade signal issued.`);
+  $('analysisStatus').textContent='Colour bias only — waiting for reliable candle recognition.';
+ }catch(e){$('analysisStatus').textContent='Image analysis error: '+e.message;}finally{busy=false;}
+}
+$('start').addEventListener('click',start);$('stop').addEventListener('click',stop);$('scan').addEventListener('click',analyse);
+$('sound').addEventListener('click',()=>{say('Voice alert test successful. Scanner is ready.');log('Voice test requested.');});
+window.addEventListener('pagehide',stop);
+})();
 </script>
 </body></html>

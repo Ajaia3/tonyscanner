@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>Tony AI Binary Scanner</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Arial}*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f4f7fb;padding:16px}
+header{text-align:center;margin:8px 0 18px}h1{font-size:22px;margin:0;color:#ffd54a}
+.sub{color:#aab7c8;font-size:13px;margin-top:5px}
+.card{background:#141f30;border:1px solid #29384d;border-radius:16px;padding:14px;margin:12px 0}
+video{width:100%;display:block;background:#05080d;border-radius:12px;min-height:220px;object-fit:contain}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:12px;padding:13px 16px;font-weight:700;font-size:15px;flex:1;min-width:120px}
+.primary{background:#ffd54a;color:#151515}.secondary{background:#304158;color:white}
+.status{font-size:14px;color:#c6d2e1;line-height:1.5}.signal{font-size:22px;font-weight:800;text-align:center;padding:14px;color:#ffd54a}
+.note{font-size:12px;color:#9eafc3;line-height:1.5}
+</style></head>
+<body>
+<header><h1>Tony AI Binary Scanner</h1><div class="sub">Camera Vision • M1 & M5 • Manual execution only</div></header>
+<section class="card">
+  <div class="status" id="cameraStatus">Camera is off. Tap Start Camera and allow camera access.</div>
+  <video id="preview" autoplay playsinline muted></video>
+  <div class="row">
+    <button class="primary" id="start">Start Camera</button>
+    <button class="secondary" id="stop">Stop Camera</button>
+  </div>
+</section>
+<section class="card">
+  <div class="signal" id="signal">WAIT — analysis not connected</div>
+  <div class="status">Scanner stage: camera preview prototype</div>
+  <p class="note">This version only displays the camera feed. It does not yet recognise chart details or generate CALL/PUT recommendations. Those features must be added and tested before any trading use.</p>
+</section>
+<section class="card">
+  <div class="status"><b>Camera tips</b><br>• Point the rear camera steadily at the computer screen.<br>• Keep the whole chart visible, including asset name and timeframe.<br>• Avoid glare, reflections and screen flicker.<br>• Use a secure HTTPS address; browsers normally block camera access on ordinary HTTP websites.</div>
+</section>
+<script>
+let stream = null;
+const video = document.getElementById('preview');
+const status = document.getElementById('cameraStatus');
+document.getElementById('start').addEventListener('click', async () => {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires HTTPS and a supported browser.');
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    video.srcObject = stream;
+    await video.play();
+    status.textContent = 'Camera is running. Keep the chart fully inside the frame.';
+  } catch (e) {
+    status.textContent = 'Could not start camera: ' + e.message;
+  }
+});
+document.getElementById('stop').addEventListener('click', () => {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; video.srcObject = null; status.textContent = 'Camera stopped.';
+});
+</script>
+</body></html>
